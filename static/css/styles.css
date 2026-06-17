@@ -36,6 +36,118 @@
     --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
 }
 
+/* Light Theme Variable Overrides */
+.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.85);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    --border-light: rgba(15, 23, 42, 0.08);
+    --border-focus: rgba(59, 130, 246, 0.4);
+    
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    --shadow-glow: 0 0 15px rgba(59, 130, 246, 0.06);
+
+    /* Light Theme Type Background Adjustments for proper legibility */
+    --color-feature-bg: rgba(16, 185, 129, 0.12);
+    --color-announcement-bg: rgba(59, 130, 246, 0.12);
+    --color-breaking-bg: rgba(244, 63, 94, 0.12);
+    --color-issue-bg: rgba(245, 158, 11, 0.12);
+    --color-change-bg: rgba(6, 182, 212, 0.12);
+    --color-general-bg: rgba(139, 92, 246, 0.12);
+}
+
+.light-theme .glow-circle {
+    opacity: 0.06;
+}
+
+.light-theme #search-input {
+    background-color: #ffffff;
+}
+
+.light-theme #search-input:focus {
+    background-color: #ffffff;
+    border-color: #3b82f6;
+}
+
+.light-theme .filter-pill:hover {
+    background: rgba(15, 23, 42, 0.03);
+}
+
+.light-theme .btn-secondary {
+    background: #ffffff;
+    color: var(--text-secondary);
+}
+
+.light-theme .btn-secondary:hover {
+    background: #f1f5f9;
+}
+
+.light-theme .update-card:hover {
+    background: #ffffff;
+}
+
+.light-theme .update-preview-box {
+    background: var(--bg-tertiary);
+}
+
+.light-theme #tweet-textarea {
+    background: #ffffff;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.action-buttons-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.theme-toggle-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.theme-toggle-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--text-muted);
+    transform: scale(1.04);
+}
+
+.light-theme .theme-toggle-btn {
+    background: #ffffff;
+}
+
+.light-theme .theme-toggle-btn:hover {
+    background: #f1f5f9;
+}
+
+.theme-toggle-btn:active {
+    transform: scale(0.95);
+}
+
+
 /* Reset and Core Layout */
 * {
     margin: 0;

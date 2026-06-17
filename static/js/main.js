@@ -16,6 +16,10 @@ const releaseNotesFeed = document.getElementById('release-notes-feed');
 const emptyState = document.getElementById('empty-state');
 const resetFiltersBtn = document.getElementById('reset-filters-btn');
 const toastContainer = document.getElementById('toast-container');
+const exportCsvBtn = document.getElementById('export-csv-btn');
+const themeToggle = document.getElementById('theme-toggle');
+const themeSun = document.getElementById('theme-sun');
+const themeMoon = document.getElementById('theme-moon');
 
 // Modal Elements
 const tweetModal = document.getElementById('tweet-modal');
@@ -31,6 +35,7 @@ const modalUpdateText = document.getElementById('modal-update-text');
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     setupEventListeners();
     fetchReleases();
 });
@@ -80,6 +85,12 @@ function setupEventListeners() {
 
     // Post to X/Twitter
     modalTweetBtn.addEventListener('click', executeTweet);
+
+    // Export to CSV
+    exportCsvBtn.addEventListener('click', exportToCSV);
+
+    // Toggle Theme
+    themeToggle.addEventListener('click', toggleTheme);
 }
 
 // Fetch release notes from backend API
@@ -402,4 +413,103 @@ function showToast(message, type = 'success') {
             toast.remove();
         });
     }, 4000);
+}
+
+// Initialize theme on page load
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.remove('dark-theme');
+        document.body.classList.add('light-theme');
+        themeSun.style.display = 'inline-block';
+        themeMoon.style.display = 'none';
+    } else {
+        document.body.classList.remove('light-theme');
+        document.body.classList.add('dark-theme');
+        themeSun.style.display = 'none';
+        themeMoon.style.display = 'inline-block';
+    }
+}
+
+// Toggle light/dark theme by overriding CSS variables
+function toggleTheme() {
+    const isLight = document.body.classList.contains('light-theme');
+    if (isLight) {
+        document.body.classList.remove('light-theme');
+        document.body.classList.add('dark-theme');
+        themeSun.style.display = 'none';
+        themeMoon.style.display = 'inline-block';
+        localStorage.setItem('theme', 'dark');
+        showToast('Swapped to Dark Mode', 'success');
+    } else {
+        document.body.classList.remove('dark-theme');
+        document.body.classList.add('light-theme');
+        themeSun.style.display = 'inline-block';
+        themeMoon.style.display = 'none';
+        localStorage.setItem('theme', 'light');
+        showToast('Swapped to Light Mode', 'success');
+    }
+}
+
+// Gather filtered release notes and export to CSV
+function exportToCSV() {
+    const filteredData = [];
+    
+    allReleases.forEach(entry => {
+        entry.items.forEach(item => {
+            const matchesType = activeFilter === 'all' || item.type.toLowerCase() === activeFilter;
+            const rawText = stripHtml(item.body).toLowerCase();
+            const matchesSearch = !searchQuery || 
+                                  rawText.includes(searchQuery) || 
+                                  item.type.toLowerCase().includes(searchQuery) ||
+                                  entry.date.toLowerCase().includes(searchQuery);
+            
+            if (matchesType && matchesSearch) {
+                filteredData.push({
+                    date: entry.date,
+                    type: item.type,
+                    description: stripHtml(item.body).replace(/\s+/g, ' ').trim(),
+                    link: entry.link
+                });
+            }
+        });
+    });
+
+    if (filteredData.length === 0) {
+        showToast('No updates to export.', 'error');
+        return;
+    }
+
+    // Build CSV content
+    const headers = ['Date', 'Type', 'Description', 'Reference Link'];
+    const csvRows = [headers.join(',')];
+
+    filteredData.forEach(row => {
+        const values = [
+            `"${row.date.replace(/"/g, '""')}"`,
+            `"${row.type.replace(/"/g, '""')}"`,
+            `"${row.description.replace(/"/g, '""')}"`,
+            `"${row.link.replace(/"/g, '""')}"`
+        ];
+        csvRows.push(values.join(','));
+    });
+
+    const csvString = csvRows.join('\n');
+    
+    // Create and trigger download
+    try {
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `bigquery_releases_${activeFilter}_export.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Exported ${filteredData.length} items to CSV!`, 'success');
+    } catch (error) {
+        console.error('CSV export error:', error);
+        showToast('Failed to export to CSV.', 'error');
+    }
 }
